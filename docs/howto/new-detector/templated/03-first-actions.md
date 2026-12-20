@@ -66,6 +66,36 @@ actions: {
 The condition is that the `header` with `name` `Server` `contains` the string
 `MyVulnerableApp`.
 
+### Regular expression expectations
+
+Expectation conditions also support an RE2-compatible `regexp` field instead of
+`contains` (the two fields are mutually exclusive). This is useful for matching
+JSON responses where whitespace may vary:
+
+```proto
+actions: {
+  name: "fingerprinting"
+  http_request: {
+    method: GET
+    uri: "/status"
+    response: {
+      http_status: 200
+      expect_all: {
+        conditions: [
+          { body: {} regexp: "\"success\"\\s*:\\s*true" },
+          { body: {} contains: "\"task_id\":" }
+        ]
+      }
+    }
+  }
+}
+```
+
+`regexp` performs an unanchored partial match (use `^` and `$` to anchor), and
+supports `{{ var }}` substitution before compilation (note that substituted
+values are not automatically escaped, so prefer `contains` when matching
+arbitrary literal variables).
+
 Now, let's build a `POST` request for our exploitation step:
 
 ```proto
